@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omnia — Soporte y Comentarios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-fondo: #060814;
+            --color-celeste: #38bdf8;
+            --color-cian: #22d3ee;
+            --color-morado: #c084fc;
+            --color-violeta: #a855f7;
+            --color-texto-principal: #f8fafc;
+            --color-texto-secundario: #94a3b8;
+            --superficie-cristal: rgba(14, 18, 38, 0.66);
+            --borde-cristal: rgba(192, 132, 252, 0.22);
+            --borde-cristal-activo: rgba(56, 189, 248, 0.65);
+            --fuente-titulo: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --fuente-cuerpo: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--color-fondo);
+            color: var(--color-texto-principal);
+            font-family: var(--fuente-cuerpo);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @keyframes flotarOrbeCeleste {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            33% {
+                transform: translate3d(70px, -45px, 0) scale(1.14);
+            }
+            66% {
+                transform: translate3d(-45px, 55px, 0) scale(0.92);
+            }
+        }
+
+        @keyframes flotarOrbeMorado {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            33% {
+                transform: translate3d(-75px, 50px, 0) scale(1.16);
+            }
+            66% {
+                transform: translate3d(55px, -60px, 0) scale(0.94);
+            }
+        }
+
+        @keyframes pulsoEstrella {
+            0%, 100% {
+                opacity: 0.85;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.14);
+            }
+        }
+
+        @keyframes brilloTitulo {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .lienzo-oculto {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .fondo-espacial {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.14), transparent 60%);
+        }
+
+        .orbe-luminoso {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(95px);
+            will-change: transform;
+        }
+
+        .orbe-celeste {
+            width: 440px;
+            height: 440px;
+            top: -110px;
+            left: -90px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.36) 0%, rgba(34, 211, 238, 0.16) 55%, transparent 100%);
+            animation: flotarOrbeCeleste 15s ease-in-out infinite;
+        }
+
+        .orbe-morado {
+            width: 480px;
+            height: 480px;
+            bottom: -120px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(192, 132, 252, 0.38) 0%, rgba(168, 85, 247, 0.18) 55%, transparent 100%);
+            animation: flotarOrbeMorado 17s ease-in-out infinite;
+        }
+
+        .destello-orbital {
+            transform-origin: 93px 29px;
+            animation: pulsoEstrella 3.4s ease-in-out infinite;
+        }
+
+        .contenedor-ancho {
+            width: 100%;
+            max-width: 820px;
+            margin-inline: auto;
+            padding-inline: 20px;
+        }
+
+        .barra-superior {
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(6, 8, 20, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .barra-interior {
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .marca-barra {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icono-logo-barra {
+            width: 36px;
+            height: 36px;
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(168, 85, 247, 0.32);
+            flex-shrink: 0;
+        }
+
+        .nombre-marca {
+            font-family: var(--fuente-titulo);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--color-texto-principal);
+        }
+
+        .etiqueta-version {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--color-celeste);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .contenido-principal {
+            position: relative;
+            z-index: 10;
+            padding-block: 48px 56px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+        }
+
+        .cabecera-hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .marco-logo-hero {
+            width: 88px;
+            height: 88px;
+            padding: 4px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(192, 132, 252, 0.45), rgba(56, 189, 248, 0.45));
+            box-shadow: 0 18px 40px -10px rgba(56, 189, 248, 0.28), 0 0 30px -8px rgba(168, 85, 247, 0.35);
+        }
+
+        .icono-logo-hero {
+            width: 80px;
+            height: 80px;
+            display: block;
+            border-radius: 22px;
+        }
+
+        .titulo-principal {
+            font-family: var(--fuente-titulo);
+            font-size: clamp(1.85rem, 4.2vw, 2.65rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.03em;
+            background: linear-gradient(120deg, #f3e8ff 0%, var(--color-morado) 42%, var(--color-celeste) 100%);
+            background-size: 200% 200%;
+            animation: brilloTitulo 8s ease infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .descripcion-editorial {
+            max-width: 620px;
+            font-size: 0.98rem;
+            color: var(--color-texto-secundario);
+            line-height: 1.7;
+        }
+
+        .rejilla-tarjetas {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .tarjeta-contacto {
+            text-decoration: none;
+            color: inherit;
+            background: var(--superficie-cristal);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--borde-cristal);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .tarjeta-contacto:hover {
+            transform: translateY(-4px);
+            border-color: var(--borde-cristal-activo);
+            box-shadow: 0 24px 50px -16px rgba(56, 189, 248, 0.24), 0 0 26px -6px rgba(192, 132, 252, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        .tarjeta-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .tarjeta-etiqueta {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .etiqueta-celeste {
+            color: var(--color-celeste);
+        }
+
+        .etiqueta-morada {
+            color: var(--color-morado);
+        }
+
+        .punto-estado {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: currentColor;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .tarjeta-valor {
+            font-family: var(--fuente-titulo);
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--color-texto-principal);
+            word-break: break-word;
+        }
+
+        .tarjeta-detalle {
+            font-size: 0.84rem;
+            color: var(--color-texto-secundario);
+        }
+
+        .caja-icono-tarjeta {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+        }
+
+        .caja-celeste {
+            color: var(--color-celeste);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+        }
+
+        .caja-morada {
+            color: var(--color-morado);
+            background: rgba(192, 132, 252, 0.12);
+            border: 1px solid rgba(192, 132, 252, 0.32);
+        }
+
+        .tarjeta-contacto:hover .caja-icono-tarjeta {
+            color: var(--color-fondo);
+            background: linear-gradient(135deg, var(--color-morado), var(--color-celeste));
+            border-color: transparent;
+            transform: scale(1.05);
+        }
+
+        .icono-tarjeta-svg {
+            width: 24px;
+            height: 24px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .panel-canales {
+            background: var(--superficie-cristal);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--borde-cristal);
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+        }
+
+        .cabecera-canales {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .titulo-canales {
+            font-family: var(--fuente-titulo);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--color-texto-principal);
+        }
+
+        .subtitulo-canales {
+            font-size: 0.8rem;
+            color: var(--color-texto-secundario);
+        }
+
+        .rejilla-botones {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .boton-canal {
+            text-decoration: none;
+            color: var(--color-texto-principal);
+            background: rgba(20, 25, 52, 0.72);
+            border: 1px solid var(--borde-cristal);
+            border-radius: 14px;
+            padding: 13px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .boton-canal:hover {
+            transform: translateY(-2px);
+            border-color: var(--borde-cristal-activo);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.28));
+            box-shadow: 0 12px 26px -10px rgba(56, 189, 248, 0.36);
+        }
+
+        .icono-boton-svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .icono-celeste {
+            color: var(--color-celeste);
+        }
+
+        .icono-morado {
+            color: var(--color-morado);
+        }
+
+        .pie-pagina {
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(6, 8, 20, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding-block: 22px;
+        }
+
+        .pie-interior {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.82rem;
+            color: var(--color-texto-secundario);
+        }
+
+        .pie-version {
+            color: var(--color-morado);
+            font-weight: 600;
+        }
+
+        @media (max-width: 680px) {
+            .contenido-principal {
+                padding-block: 34px 44px;
+                gap: 26px;
+            }
+
+            .rejilla-tarjetas,
+            .rejilla-botones {
+                grid-template-columns: 1fr;
+            }
+
+            .orbe-celeste {
+                width: 300px;
+                height: 300px;
+            }
+
+            .orbe-morado {
+                width: 320px;
+                height: 320px;
+            }
+
+            .pie-interior {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orbe-celeste,
+            .orbe-morado,
+            .destello-orbital,
+            .titulo-principal {
+                animation: none;
+            }
+
+            .tarjeta-contacto,
+            .caja-icono-tarjeta,
+            .boton-canal {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg class="lienzo-oculto" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="degradadoFondoLogo" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9333ea"/>
+                <stop offset="50%" stop-color="#1e164b"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="degradadoAroLogo" x1="15%" y1="15%" x2="85%" y2="85%">
+                <stop offset="0%" stop-color="#f5d0fe"/>
+                <stop offset="50%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#7dd3fc"/>
+            </linearGradient>
+            <symbol id="simboloLogoOmnia" viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="28" fill="url(#degradadoFondoLogo)"/>
+                <path d="M0 0 H56 C46 30 24 46 0 50 Z" fill="#c084fc" opacity="0.32"/>
+                <path d="M120 120 H42 C64 94 92 85 120 70 Z" fill="#38bdf8" opacity="0.36"/>
+                <ellipse cx="60" cy="62" rx="24" ry="28" transform="rotate(24 60 62)" fill="none" stroke="url(#degradadoAroLogo)" stroke-width="11"/>
+                <path d="M22 76 C12 72 16 61 36 53 M86 43 C103 42 108 51 94 61 C76 74 44 83 22 76" fill="none" stroke="url(#degradadoAroLogo)" stroke-width="4.5" stroke-linecap="round"/>
+                <path class="destello-orbital" d="M93 17 L96 26 L105 29 L96 32 L93 41 L90 32 L81 29 L90 26 Z" fill="#e0f2fe"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <div class="fondo-espacial" aria-hidden="true">
+        <div class="orbe-luminoso orbe-celeste"></div>
+        <div class="orbe-luminoso orbe-morado"></div>
+    </div>
+
+    <header class="barra-superior">
+        <div class="contenedor-ancho barra-interior">
+            <div class="marca-barra">
+                <svg class="icono-logo-barra" width="36" height="36" aria-hidden="true">
+                    <use href="#simboloLogoOmnia"/>
+                </svg>
+                <span class="nombre-marca">Omnia</span>
+            </div>
+            <span id="etiqueta-version-barra" class="etiqueta-version">v2.4.2</span>
+        </div>
+    </header>
+
+    <main class="contenedor-ancho contenido-principal">
+        <section class="cabecera-hero">
+            <div class="marco-logo-hero">
+                <svg class="icono-logo-hero" width="80" height="80" aria-hidden="true">
+                    <use href="#simboloLogoOmnia"/>
+                </svg>
+            </div>
+            <h1 class="titulo-principal">Omnia — Soporte y Comentarios</h1>
+            <p class="descripcion-editorial">
+                Este canal conecta directamente al equipo de desarrollo con nuestra comunidad para escuchar tus sugerencias, atender reportes de fallos y perfeccionar cada nueva versión de Omnia.
+            </p>
+        </section>
+
+        <section class="rejilla-tarjetas">
+            <a id="tarjeta-whatsapp" class="tarjeta-contacto" href="https://wa.me/593992713634" target="_blank" rel="noopener noreferrer">
+                <div class="tarjeta-info">
+                    <span class="tarjeta-etiqueta etiqueta-celeste">
+                        <span class="punto-estado"></span>
+                        WhatsApp Directo
+                    </span>
+                    <span id="texto-numero-whatsapp" class="tarjeta-valor">+593 992713634</span>
+                    <span class="tarjeta-detalle">Atención directa para consultas rápidas y sugerencias.</span>
+                </div>
+                <span class="caja-icono-tarjeta caja-celeste">
+                    <svg class="icono-tarjeta-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+                        <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+                    </svg>
+                </span>
+            </a>
+
+            <a id="tarjeta-correo" class="tarjeta-contacto" href="mailto:axelsmc84@gmail.com">
+                <div class="tarjeta-info">
+                    <span class="tarjeta-etiqueta etiqueta-morada">
+                        <span class="punto-estado"></span>
+                        Correo Electrónico
+                    </span>
+                    <span id="texto-correo-electronico" class="tarjeta-valor">axelsmc84@gmail.com</span>
+                    <span class="tarjeta-detalle">Envío de reportes técnicos, capturas y soporte detallado.</span>
+                </div>
+                <span class="caja-icono-tarjeta caja-morada">
+                    <svg class="icono-tarjeta-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M22 7l-10 7L2 7"/>
+                    </svg>
+                </span>
+            </a>
+        </section>
+
+        <section class="panel-canales">
+            <div class="cabecera-canales">
+                <h2 class="titulo-canales">Canales oficiales</h2>
+                <span class="subtitulo-canales">Contacto inmediato con un toque</span>
+            </div>
+
+            <div class="rejilla-botones">
+                <a id="boton-whatsapp" class="boton-canal" href="https://wa.me/593992713634" target="_blank" rel="noopener noreferrer">
+                    <svg class="icono-boton-svg icono-celeste" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+                        <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+                    </svg>
+                    <span>WhatsApp</span>
+                </a>
+
+                <a id="boton-gmail" class="boton-canal" href="mailto:axelsmc84@gmail.com">
+                    <svg class="icono-boton-svg icono-morado" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M22 7l-10 7L2 7"/>
+                    </svg>
+                    <span>Gmail</span>
+                </a>
+
+                <a id="boton-instagram" class="boton-canal" href="https://www.instagram.com/axelsmc.o.u.o/" target="_blank" rel="noopener noreferrer">
+                    <svg class="icono-boton-svg icono-celeste" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                    </svg>
+                    <span>Instagram</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie-pagina">
+        <div class="contenedor-ancho pie-interior">
+            <p>Omnia — Todos los derechos reservados 2026</p>
+            <span id="etiqueta-version-pie" class="pie-version">Versión 2.4.2</span>
+        </div>
+    </footer>
+
+    <script>
+        const configuracionOmnia = {
+            version: '2.4.2',
+            numeroWhatsapp: '593992713634',
+            telefonoVisible: '+593 992713634',
+            correoElectronico: 'axelsmc84@gmail.com',
+            enlaceInstagram: 'https://www.instagram.com/axelsmc.o.u.o/'
+        };
+
+        const buscarElemento = (identificador) => document.getElementById(identificador);
+
+        const iniciarPortalSoporte = () => {
+            const mensajePredeterminado = `Hola equipo de Omnia (v${configuracionOmnia.version}), me gustaría compartir un comentario:`;
+            const asuntoPredeterminado = `Soporte y Comentarios — Omnia (v${configuracionOmnia.version})`;
+
+            const urlWhatsapp = `https://wa.me/${configuracionOmnia.numeroWhatsapp}?text=${encodeURIComponent(mensajePredeterminado)}`;
+            const urlCorreo = `mailto:${configuracionOmnia.correoElectronico}?subject=${encodeURIComponent(asuntoPredeterminado)}`;
+
+            const textos = {
+                'etiqueta-version-barra': `v${configuracionOmnia.version}`,
+                'etiqueta-version-pie': `Versión ${configuracionOmnia.version}`,
+                'texto-numero-whatsapp': configuracionOmnia.telefonoVisible,
+                'texto-correo-electronico': configuracionOmnia.correoElectronico
+            };
+
+            Object.entries(textos).forEach(([identificador, valor]) => {
+                const elemento = buscarElemento(identificador);
+                if (elemento) {
+                    elemento.textContent = valor;
+                }
+            });
+
+            const enlaces = {
+                'tarjeta-whatsapp': urlWhatsapp,
+                'tarjeta-correo': urlCorreo,
+                'boton-whatsapp': urlWhatsapp,
+                'boton-gmail': urlCorreo,
+                'boton-instagram': configuracionOmnia.enlaceInstagram
+            };
+
+            Object.entries(enlaces).forEach(([identificador, destino]) => {
+                const enlace = buscarElemento(identificador);
+                if (enlace) {
+                    enlace.setAttribute('href', destino);
+                }
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', iniciarPortalSoporte);
+    </script>
+</body>
+</html>
